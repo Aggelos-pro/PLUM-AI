@@ -1,4 +1,4 @@
-
+{
   "name": "PLUM AI - Βοηθός Πολιτών",
   "short_name": "PLUM AI",
   "start_url": "./",
@@ -14,3 +14,4 @@
     }
   ]
 }
+ 
