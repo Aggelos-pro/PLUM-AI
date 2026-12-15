@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PLUM AI</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <meta name="theme-color" content="#7a206f">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="PLUM AI">
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; padding: 15px; background: #f6f2f7; display: flex; flex-direction: column; height: 100dvh; max-width: 700px; margin: 0 auto; }
+        h2 { color: #5c1a54; text-align: center; margin: 10px 0; }
+        #chat { flex: 1; overflow-y: auto; border: 1px solid #d4c2d6; padding: 15px; background: #fff; border-radius: 12px; margin-bottom: 10px; }
+        .msg { margin-bottom: 12px; line-height: 1.5; white-space: pre-wrap; }
+        .user { color: #7a206f; font-weight: bold; }
+        .ai { color: #222; }
+        #input-box { display: flex; gap: 10px; }
+        input { flex: 1; padding: 12px; border: 1px solid #d4c2d6; border-radius: 8px; font-size: 16px; }
+        button { padding: 12px 20px; background: #7a206f; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; }
+        button:hover { background: #5c1a54; }
+    </style>
+</head>
+<body>
+    <h2>PLUM AI</h2>
+    <div id="chat"></div>
+    <div id="input-box">
+        <input type="text" id="prompt" placeholder="Ρώτησε το PLUM AI..." onkeypress="if(event.key==='Enter') send()">
+        <button onclick="send()">Αποστολή</button>
+    </div>
+
+    <script>
+        const API_KEY = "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";
+        
+        const SYSTEM_PROMPT = [
+            "Είσαι το PLUM AI, ο ψηφιακός βοηθός των πολιτών.",
+            "Δημιουργός σου είναι ο Άγγελος Περδικάρης.",
+            "Όταν σε ρωτούν ποιος είσαι ή ποιος σε έφτιαξε,",
+            "λες καθαρά ότι είσαι το PLUM AI, ο βοηθός των πολιτών,",
+            "με δημιουργό τον Άγγελο Περδικάρη.",
+            "Απαντάς στα ελληνικά, σύντομα, με άψογη ορθογραφία και χωρίς **."
+        ].join(" ");
+
+        let conversationHistory = [
+            { role: 'system', content: SYSTEM_PROMPT }
+        ];
+
+        async function send() {
+            const input = document.getElementById('prompt');
+            const chat = document.getElementById('chat');
+            const text = input.value.trim();
+            if (!text) return;
+
+            chat.innerHTML += `<div class="msg"><span class="user">Εσύ:</span> ${text}</div>`;
+            input.value = '';
+            chat.scrollTop = chat.scrollHeight;
+
+            conversationHistory.push({ role: 'user', content: text });
+
+            const aiDiv = document.createElement('div');
+            aiDiv.className = 'msg ai';
+            aiDiv.innerHTML = '<b style="color:#5c1a54;">PLUM AI:</b> Σκέφτεται...';
+            chat.appendChild(aiDiv);
+
+            try {
+                const url = 'https://openrouter.ai'/api/v1/chat/completions';
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        models: [
+                            'google/gemma-4-31b-it:free',
+                            'google/gemma-4-26b-a4b-it:free',
+                            'openrouter/free'
+                        ],
+                        messages: conversationHistory
+                    })
+                });
+                const data = await res.json();
+                const answer = data.choices[0].message.content;
+                
+                conversationHistory.push({ role: 'assistant', content: answer });
+                aiDiv.innerHTML = `<b style="color:#5c1a54;">PLUM AI:</b> ${answer}`;
+            } catch (e) {
+                aiDiv.innerHTML = `<b style="color:#5c1a54;">PLUM AI:</b> Σφάλμα σύνδεσης. Δοκίμασε ξανά.`;
+            }
+            chat.scrollTop = chat.scrollHeight;
+        }
+    </script>
+</body>
+</html>
