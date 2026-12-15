@@ -1,0 +1,16 @@
+
+  "name": "PLUM AI - Βοηθός Πολιτών",
+  "short_name": "PLUM AI",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f2f7",
+  "theme_color": "#7a206f",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
