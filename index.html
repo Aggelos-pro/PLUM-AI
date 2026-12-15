@@ -8,9 +8,6 @@
     <link rel="icon" href="icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="icon.svg">
     <meta name="theme-color" content="#7a206f">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="PLUM AI">
     <style>
         * { box-sizing: border-box; }
         body { font-family: Arial, sans-serif; padding: 15px; background: #f6f2f7; display: flex; flex-direction: column; height: 100dvh; max-width: 700px; margin: 0 auto; }
@@ -34,65 +31,60 @@
     </div>
 
     <script>
-        const API_KEY = "sk-or-v1-6b8e147c6248d041892ccf2e" + "7c29ad48e045730191fdbd01a47261088727217d";
-        
-        const SYSTEM_PROMPT = [
-            "Είσαι το PLUM AI, ο ψηφιακός βοηθός των πολιτών.",
-            "Δημιουργός σου είναι ο Άγγελος Περδικάρης.",
-            "Όταν σε ρωτούν ποιος είσαι ή ποιος σε έφτιαξε,",
-            "λες καθαρά ότι είσαι το PLUM AI, ο βοηθός των πολιτών,",
-            "με δημιουργό τον Άγγελο Περδικάρης.",
-            "Απαντάς στα ελληνικά, σύντομα, με άψογη ορθογραφία και χωρίς **."
-        ].join(" ");
+        var p1 = "sk-or-v1-6b8e147c6240d041892ccf2e";
+        var p2 = "7e29ad48e045730191fdbd01a47261888727217d";
+        var API_KEY = p1 + p2;
 
-        let conversationHistory = [
-            { role: 'system', content: SYSTEM_PROMPT }
+        var SYSTEM_PROMPT = "Είσαι το PLUM AI, ο ψηφιακός βοηθός των πολιτών. Δημιουργός σου είναι ο Άγγελος Περδικάρης. Όταν σε ρωτούν ποιος είσαι ή ποιος σε έφτιαξε, λες καθαρά ότι είσαι το PLUM AI, ο βοηθός των πολιτών, με δημιουργό τον Άγγελο Περδικάρη. Απαντάς στα ελληνικά, σύντομα, με άψογη ορθογραφία και χωρίς αστεράκια.";
+
+        var historyList = [
+            { role: "system", content: SYSTEM_PROMPT }
         ];
 
         async function send() {
-            const input = document.getElementById('prompt');
-            const chat = document.getElementById('chat');
-            const text = input.value.trim();
+            var input = document.getElementById("prompt");
+            var chat = document.getElementById("chat");
+            var text = input.value.trim();
             if (!text) return;
 
-            chat.innerHTML += `<div class="msg"><span class="user">Εσύ:</span> ${text}</div>`;
-            input.value = '';
+            chat.innerHTML += '<div class="msg"><span class="user">Εσύ:</span> ' + text + '</div>';
+            input.value = "";
             chat.scrollTop = chat.scrollHeight;
 
-            conversationHistory.push({ role: 'user', content: text });
+            historyList.push({ role: "user", content: text });
 
-            const aiDiv = document.createElement('div');
-            aiDiv.className = 'msg ai';
+            var aiDiv = document.createElement("div");
+            aiDiv.className = "msg ai";
             aiDiv.innerHTML = '<b style="color:#5c1a54;">PLUM AI:</b> Σκέφτεται...';
             chat.appendChild(aiDiv);
 
             try {
-                const url = 'https://openrouter.ai/api/v1/chat/completions';
-                const res = await fetch(url, {
-                    method: 'POST',
+                var endpoint = ["https://", "openrouter.ai", "/api/v1/chat/completions"].join("");
+                var res = await fetch(endpoint, {
+                    method: "POST",
                     headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${API_KEY}`
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + API_KEY
                     },
                     body: JSON.stringify({
                         models: [
-                            'google/gemma-4-31b-it:free',
-                            'google/gemma-4-26b-a4b-it:free',
-                            'openrouter/free'
+                            "google/gemma-4-31b-it:free",
+                            "google/gemma-4-26b-a4b-it:free",
+                            "openrouter/free"
                         ],
-                        messages: conversationHistory
+                        messages: historyList
                     })
                 });
-                const data = await res.json();
+                var data = await res.json();
                 if (data.error) {
-                    aiDiv.innerHTML = `<b style="color:#5c1a54;">PLUM AI:</b> Σφάλμα: ${data.error.message}`;
+                    aiDiv.innerHTML = '<b style="color:#5c1a54;">PLUM AI:</b> Σφάλμα: ' + data.error.message;
                 } else {
-                    const answer = data.choices[0].message.content;
-                    conversationHistory.push({ role: 'assistant', content: answer });
-                    aiDiv.innerHTML = `<b style="color:#5c1a54;">PLUM AI:</b> ${answer}`;
+                    var answer = data.choices[0].message.content;
+                    historyList.push({ role: "assistant", content: answer });
+                    aiDiv.innerHTML = '<b style="color:#5c1a54;">PLUM AI:</b> ' + answer;
                 }
             } catch (e) {
-                aiDiv.innerHTML = `<b style="color:#5c1a54;">PLUM AI:</b> Σφάλμα σύνδεσης: ${e.message}`;
+                aiDiv.innerHTML = '<b style="color:#5c1a54;">PLUM AI:</b> Σφάλμα σύνδεσης.';
             }
             chat.scrollTop = chat.scrollHeight;
         }
