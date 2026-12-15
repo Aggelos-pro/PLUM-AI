@@ -8,7 +8,7 @@
     <link rel="icon" href="icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="icon.svg">
     <meta name="theme-color" content="#7a206f">
-    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="PLUM AI">
     <style>
@@ -34,14 +34,14 @@
     </div>
 
     <script>
-        const API_KEY = "sk-or-v1-6b8e147c6240d041892ccf2e" + "7e29ad48e045730191fdbd01a47261888727217d";
+        const API_KEY = "sk-or-v1-6b8e147c6248d041892ccf2e" + "7c29ad48e045730191fdbd01a47261088727217d";
         
         const SYSTEM_PROMPT = [
             "Είσαι το PLUM AI, ο ψηφιακός βοηθός των πολιτών.",
             "Δημιουργός σου είναι ο Άγγελος Περδικάρης.",
             "Όταν σε ρωτούν ποιος είσαι ή ποιος σε έφτιαξε,",
             "λες καθαρά ότι είσαι το PLUM AI, ο βοηθός των πολιτών,",
-            "με δημιουργό τον Άγγελο Περδικάρη.",
+            "με δημιουργό τον Άγγελο Περδικάρης.",
             "Απαντάς στα ελληνικά, σύντομα, με άψογη ορθογραφία και χωρίς **."
         ].join(" ");
 
@@ -84,12 +84,15 @@
                     })
                 });
                 const data = await res.json();
-                const answer = data.choices[0].message.content;
-                
-                conversationHistory.push({ role: 'assistant', content: answer });
-                aiDiv.innerHTML = `<b style="color:#5c1a54;">PLUM AI:</b> ${answer}`;
+                if (data.error) {
+                    aiDiv.innerHTML = `<b style="color:#5c1a54;">PLUM AI:</b> Σφάλμα: ${data.error.message}`;
+                } else {
+                    const answer = data.choices[0].message.content;
+                    conversationHistory.push({ role: 'assistant', content: answer });
+                    aiDiv.innerHTML = `<b style="color:#5c1a54;">PLUM AI:</b> ${answer}`;
+                }
             } catch (e) {
-                aiDiv.innerHTML = `<b style="color:#5c1a54;">PLUM AI:</b> Σφάλμα σύνδεσης. Δοκίμασε ξανά.`;
+                aiDiv.innerHTML = `<b style="color:#5c1a54;">PLUM AI:</b> Σφάλμα σύνδεσης: ${e.message}`;
             }
             chat.scrollTop = chat.scrollHeight;
         }
